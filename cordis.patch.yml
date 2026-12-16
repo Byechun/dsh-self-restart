@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-self-restart
+      name: dsh-self-restart
+      config: {}

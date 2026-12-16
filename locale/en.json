@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Restart app",
+    "description": "Adds a Restart button at the sidebar foot: after confirmation, an external helper closes and relaunches the desktop app and Host.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "dsh-self-restart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "给 DSH 桌面端加一个「重启应用」按钮：侧栏底部点一下，确认后重启应用与 Host。",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Byechun/dsh-self-restart.git"
+  },
+  "homepage": "https://github.com/Byechun/dsh-self-restart#readme",
+  "bugs": {
+    "url": "https://github.com/Byechun/dsh-self-restart/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "restart-helper.ps1",
+    "icon.svg",
+    "locale/*.json",
+    "docs/*.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

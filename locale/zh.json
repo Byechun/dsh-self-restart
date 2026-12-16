@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "重启应用",
+    "description": "在侧栏底部加一个「重启」按钮：确认后由外部小助手关闭并重新启动桌面应用与 Host。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
