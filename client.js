@@ -64,7 +64,7 @@ window.__ModuleLoader__.load({
 .dsr-badge{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(45,108,223,.12);color:#2d6cdf}
 .dsr-title{margin:0;font-size:16px;font-weight:600;line-height:1.4}
 .dsr-desc{margin:0 0 14px;font-size:13.5px;line-height:1.65;color:var(--dsw-alias-label-secondary,#5b6573)}
-.dsr-error{margin:0 0 14px;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.5;color:var(--dsw-alias-state-error-primary,#b42318);background:var(--dsw-alias-state-error-secondary,rgba(180,35,24,.08))}
+.dsr-error{margin:0 0 14px;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.5;color:#ffffff;background:var(--dsw-alias-state-error-secondary,rgba(180,35,24,.08))}
 .dsr-status{margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--dsw-alias-label-secondary,#5b6573)}
 .dsr-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .dsr-btn{min-width:76px;height:36px;padding:0 16px;border-radius:10px;font:inherit;font-size:13.5px;line-height:1;cursor:pointer;transition:background-color .15s ease,opacity .15s ease}

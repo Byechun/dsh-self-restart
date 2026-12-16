@@ -51,7 +51,11 @@ function spawnHelper(exePath) {
       '-DelayMs', '2500',
     ]
     const child = spawn(powershellPath(), args, {
-      detached: true,
+      // Do not use detached:true here. On Windows with Node's detached mode
+      // PowerShell exits immediately (code 0) before running the script, so
+      // the helper never starts. A normal child with ignored stdio survives
+      // the Host being stopped by the helper itself on Windows.
+      detached: false,
       stdio: 'ignore',
       windowsHide: true,
     })
