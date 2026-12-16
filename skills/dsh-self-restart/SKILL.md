@@ -47,11 +47,12 @@ Do not send a normal restart request while the user is working. To validate only
 - Helper log: `%TEMP%\dsh-self-restart-helper.log`.
 - If the button is missing after installing, refresh the open page once; then check the client slot occupant and the plugin row.
 - If restart fails, check whether the log contains `stopped pid=` and `relaunched:`. A missing executable gives `desktop-executable-not-found`; a non-Windows Host gives `unsupported-platform`.
+- If the log stops after `stopped pid=` with no `relaunched:`, the helper died with the desktop app's Windows Job. It must be created outside the Job through WMI `Win32_Process.Create`; do not switch back to a direct child process spawn.
 - Keep `restart-helper.ps1` pure ASCII. Windows PowerShell 5.1 may misread UTF-8 without BOM when non-ASCII characters appear in comments and fail to parse.
 
 ## Files
 
-- `index.js`: Host routes, executable resolution, detached helper launch.
+- `index.js`: Host routes, executable resolution, WMI helper launch.
 - `client.js`: sidebar button, confirmation dialog, alive polling, locale registration.
 - `restart-helper.ps1`: stops matching processes and relaunches the executable.
 - `cordis.patch.yml`: bundle patch that inserts the plugin row.

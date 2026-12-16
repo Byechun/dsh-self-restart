@@ -1,6 +1,6 @@
 {
   "name": "dsh-self-restart",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "给 DSH 桌面端加一个「重启应用」按钮：侧栏底部点一下，确认后重启应用与 Host。",
   "type": "module",

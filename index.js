@@ -40,45 +40,68 @@ function powershellPath() {
   return existsSync(full) ? full : 'powershell.exe'
 }
 
+function quoteWindowsArg(value) {
+  return `"${String(value).replace(/"/g, '\\"')}"`
+}
+
 function spawnHelper(exePath) {
   return new Promise((resolve, reject) => {
-    const args = [
+    // The Host runs inside a Windows Job object (the desktop app ties its
+    // process tree together). A directly spawned helper inherits that Job and
+    // dies together with the Host it is supposed to restart, so "relaunched"
+    // never happens. Win32_Process.Create asks WMI (a separate service) to
+    // create the helper instead, which puts it outside the Job while staying
+    // in the same interactive user session.
+    const helperCommand = [
+      quoteWindowsArg(powershellPath()),
       '-NoProfile',
       '-NonInteractive',
       '-ExecutionPolicy', 'Bypass',
-      '-File', HELPER_PATH,
-      '-ExePath', exePath,
+      '-File', quoteWindowsArg(HELPER_PATH),
+      '-ExePath', quoteWindowsArg(exePath),
       '-DelayMs', '2500',
-    ]
-    const child = spawn(powershellPath(), args, {
-      // Do not use detached:true here. On Windows with Node's detached mode
-      // PowerShell exits immediately (code 0) before running the script, so
-      // the helper never starts. A normal child with ignored stdio survives
-      // the Host being stopped by the helper itself on Windows.
-      detached: false,
-      stdio: 'ignore',
+    ].join(' ')
+    const wmiScript = [
+      "$ErrorActionPreference = 'Stop'",
+      `$commandLine = '${helperCommand.replace(/'/g, "''")}'`,
+      '$startup = New-Object Microsoft.Management.Infrastructure.CimInstance "Win32_ProcessStartup", "root/cimv2"',
+      "$startup.CimInstanceProperties.Add([Microsoft.Management.Infrastructure.CimProperty]::Create('ShowWindow', [uint16]0, [Microsoft.Management.Infrastructure.CimType]::UInt16, [Microsoft.Management.Infrastructure.CimFlags]::None))",
+      '$result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $commandLine; ProcessStartupInformation = $startup }',
+      'if ($null -eq $result -or $result.ReturnValue -ne 0) { throw "Win32_Process.Create failed: $($result.ReturnValue)" }',
+    ].join('\n')
+    const encoded = Buffer.from(wmiScript, 'utf16le').toString('base64')
+    const child = spawn(powershellPath(), [
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy', 'Bypass',
+      '-EncodedCommand', encoded,
+    ], {
+      stdio: ['ignore', 'ignore', 'pipe'],
       windowsHide: true,
     })
     let settled = false
-    const settle = (error) => {
+    let stderr = ''
+    const finish = (error) => {
       if (settled) return
       settled = true
       clearTimeout(timer)
       child.removeListener('error', onError)
-      child.on('error', () => {})
-      child.unref()
       if (error) reject(error)
       else resolve()
     }
-    const onError = (error) => settle(error)
+    const onError = (error) => finish(error)
     child.once('error', onError)
-    child.once('exit', (code, signal) => {
-      settle(new Error(`helper exited early (code=${code}, signal=${signal})`))
+    child.stderr.on('data', (chunk) => {
+      stderr = (stderr + chunk).slice(-2048)
     })
-    // A helper that parses and starts normally stays alive at least DelayMs.
-    // Give PowerShell enough time to fail fast on a bad script/param so the
-    // request can report an error instead of leaving the UI waiting for 45s.
-    const timer = setTimeout(() => settle(), 350)
+    child.once('exit', (code, signal) => {
+      if (code === 0) finish()
+      else finish(new Error(`WMI launcher failed (code=${code}, signal=${signal}): ${stderr.trim()}`))
+    })
+    const timer = setTimeout(() => {
+      try { child.kill() } catch {}
+      finish(new Error('WMI launcher timed out'))
+    }, 15000)
   })
 }
 

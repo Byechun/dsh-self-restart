@@ -9,7 +9,7 @@
 
 - 侧栏底部、设置按钮旁边多一个「重启」按钮；窄栏只显示图标。
 - 点击弹出确认框，确认后向本地服务发 `POST /api/dsh-self-restart/restart`。
-- Host 端启动一个后台 PowerShell 小助手（`restart-helper.ps1`），稍等约 2.5 秒（先让确认响应回到界面）后结束所有 `DeepSeek Harness.exe` 进程，再以原可执行文件路径重新启动桌面应用。
+- Host 端通过 Windows WMI（`Win32_Process.Create`）把后台 PowerShell 小助手（`restart-helper.ps1`）放到桌面应用的 Job 对象之外启动；小助手稍等约 2.5 秒（先让确认响应回到界面）后结束所有 `DeepSeek Harness.exe` 进程，再以原可执行文件路径重新启动桌面应用。
 - `GET /api/dsh-self-restart/alive` 返回当前 Host pid，用于确认进程是否换新。
 
 ## 要求
@@ -45,6 +45,7 @@ git clone https://github.com/Byechun/dsh-self-restart.git
 ## 说明与排错
 
 - 小助手脚本默认把日志写到 `%TEMP%\dsh-self-restart-helper.log`。
+- 小助手必须由 WMI 创建：直接作为 Host 子进程启动会继承桌面应用的 Windows Job，杀完 Host 后小助手自己也会被终止，日志里就只有 `stopped pid=` 没有 `relaunched:`。
 - 只会在 `payload.confirm === true` 时真正重启；开发时可传 `{"confirm": true, "dryRun": true}` 只检查可执行文件与助手脚本。
 - 如果重启失败，先看日志里有没有 `stopped pid=` / `relaunched:`；再确认 `%TEMP%\dsh-self-restart-helper.log` 是否被占用。
 - 该按钮不依赖 renderer 的 Electron preload 能力，浏览器里打开同一 Host 也会显示，但非 Windows 桌面环境会返回 `unsupported-platform`。
